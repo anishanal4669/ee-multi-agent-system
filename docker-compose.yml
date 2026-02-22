@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  # -----------------------------------------------------------------------
+  # ee-multi-agent-system — Governance Service
+  # -----------------------------------------------------------------------
+  ee-multi-agent-system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ee-multi-agent-system
+    ports:
+      - "8000:8000"
+    environment:
+      MAS_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/governance"
+      MAS_POLICY_CONFIG_PATH: "app/config/policies.yaml"
+      MAS_DEBUG: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - governance-net
+
+  # -----------------------------------------------------------------------
+  # PostgreSQL — Audit Database
+  # -----------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: governance-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: governance
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - governance-net
+
+volumes:
+  pgdata:
+
+networks:
+  governance-net:
+    driver: bridge

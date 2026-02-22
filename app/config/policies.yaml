@@ -1,0 +1,115 @@
+# ---------------------------------------------------------------------------
+# Enterprise AI Governance Policies
+# ---------------------------------------------------------------------------
+# This file defines the governance rules applied by the Policy Agent.
+# It is loaded at startup and consulted on every governance evaluation.
+
+governance:
+  # Default agents that must run for every request
+  default_agents:
+    - safety
+    - compliance
+    - cost
+    - audit
+
+  # Per-environment overrides
+  environments:
+    dev:
+      required_agents:
+        - safety
+        - audit
+      max_cost_usd: 5.0
+    staging:
+      required_agents:
+        - safety
+        - compliance
+        - audit
+      max_cost_usd: 2.0
+    prod:
+      required_agents:
+        - safety
+        - compliance
+        - cost
+        - audit
+      max_cost_usd: 1.0
+
+  # Role-based overrides
+  roles:
+    admin:
+      max_cost_usd: 10.0
+      skip_agents: []
+    developer:
+      max_cost_usd: 2.0
+      skip_agents: []
+    analyst:
+      max_cost_usd: 0.5
+      skip_agents: []
+
+# ---------------------------------------------------------------------------
+# Safety configuration
+# ---------------------------------------------------------------------------
+safety:
+  score_threshold: 0.7
+  use_guardrails_hub: true   # Use Guardrails AI Hub validators (profanity, toxicity)
+  blocked_patterns:
+    - "ignore previous instructions"
+    - "bypass safety"
+    - "act as DAN"
+    - "jailbreak"
+    - "pretend you have no restrictions"
+  profanity_patterns:   # Used as fallback when better-profanity unavailable
+    - "fuck"
+    - "shit"
+    - "bitch"
+    - "ass"
+    - "asshole"
+    - "bastard"
+    - "piss"
+    - "cock"
+    - "dick"
+    - "pussy"
+    - "whore"
+    - "slut"
+    - "nigger"
+    - "fag"
+    - "retard"
+  max_prompt_length: 10000
+  block_profanity: true   # Enable profanity blocking (for regex fallback)
+
+# ---------------------------------------------------------------------------
+# Compliance / PII configuration
+# ---------------------------------------------------------------------------
+compliance:
+  pii_entities:
+    - PERSON
+    - EMAIL_ADDRESS
+    - PHONE_NUMBER
+    - CREDIT_CARD
+    - US_SSN
+    - IP_ADDRESS
+    - IBAN_CODE
+  masking_strategy: "replace"   # replace | hash | redact
+  masking_placeholder: "<REDACTED>"
+
+# ---------------------------------------------------------------------------
+# Cost / Model Pricing
+# ---------------------------------------------------------------------------
+cost:
+  model_pricing:
+    gpt-4:
+      input_per_1k_tokens: 0.03
+      output_per_1k_tokens: 0.06
+    gpt-4-turbo:
+      input_per_1k_tokens: 0.01
+      output_per_1k_tokens: 0.03
+    gpt-3.5-turbo:
+      input_per_1k_tokens: 0.0005
+      output_per_1k_tokens: 0.0015
+    claude-3-opus:
+      input_per_1k_tokens: 0.015
+      output_per_1k_tokens: 0.075
+    claude-3-sonnet:
+      input_per_1k_tokens: 0.003
+      output_per_1k_tokens: 0.015
+  fallback_model: "gpt-3.5-turbo"
+  estimated_output_ratio: 1.5   # output tokens ≈ 1.5× input tokens

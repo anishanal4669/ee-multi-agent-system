@@ -1,0 +1,46 @@
+# FastAPI & Server
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# LangGraph / LangChain
+langgraph==0.2.60
+langchain-core==0.3.28
+
+# Guardrails AI — better-profanity for production-grade profanity detection
+better-profanity==0.7.0
+
+# PII Detection - Microsoft Presidio (optional, using regex fallback)
+# presidio-analyzer==2.2.357
+# presidio-anonymizer==2.2.357
+# spacy==3.8.3
+
+# Token estimation
+tiktoken==0.8.0
+
+# Database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+
+# Pydantic
+pydantic==2.10.3
+pydantic-settings==2.7.0
+
+# Configuration
+pyyaml==6.0.2
+
+# HTTP Client
+httpx==0.28.1
+
+# Retry
+tenacity==9.0.0
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-cov==6.0.0
+httpx==0.28.1
+
+# Utilities
+python-dotenv==1.0.1
+uuid7==0.1.0
